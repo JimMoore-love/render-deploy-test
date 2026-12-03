@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Render 部署测试 · render-deploy-test</title>
+<meta name="description" content="一个用来验证 Render 静态站点部署流程的最小测试页。" />
+<style>
+  :root {
+    --bg: #0b0d12;
+    --panel: #12151d;
+    --line: #232838;
+    --text: #e7eaf3;
+    --muted: #8f98ae;
+    --accent: #6ee7b7;
+    --accent-2: #7c9cff;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    padding: 48px 20px 64px;
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(124,156,255,.18), transparent 60%),
+      radial-gradient(700px 420px at 90% 0%, rgba(110,231,183,.14), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    font-family: ui-sans-serif, -apple-system, "SF Pro SC", "PingFang SC", system-ui, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px;
+    background: rgba(255,255,255,.03); font-size: 13px; color: var(--muted);
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(110,231,183,.14); }
+  h1 { font-size: clamp(28px, 5vw, 42px); line-height: 1.2; margin: 22px 0 10px; letter-spacing: -.02em; }
+  h1 span { background: linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { color: var(--muted); margin: 0 0 32px; font-size: 15px; }
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .card {
+    background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.015));
+    border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px;
+  }
+  .card h2 { margin: 0 0 10px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .kv { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; padding: 3px 0; }
+  .kv b { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; word-break: break-all; }
+  .ok { color: var(--accent); }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+  footer { margin-top: 36px; font-size: 13px; color: var(--muted); }
+  code { background: rgba(255,255,255,.06); padding: 1px 6px; border-radius: 6px; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="badge"><i class="dot"></i><span id="status">静态站点运行中</span></div>
+
+  <h1>部署成功 —— 这是 <span>Render</span> 测试页</h1>
+  <p class="sub">如果这个页面能从公网打开，说明仓库 → Render 静态站点 → 自动发布的整条链路是通的。</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>运行时</h2>
+      <div class="kv"><span>JavaScript</span><b class="ok" id="js">检测中…</b></div>
+      <div class="kv"><span>页面停留</span><b class="mono" id="uptime">0s</b></div>
+      <div class="kv"><span>随机数</span><b class="mono" id="rand">—</b></div>
+    </div>
+
+    <div class="card">
+      <h2>环境</h2>
+      <div class="kv"><span>Host</span><b class="mono" id="host">—</b></div>
+      <div class="kv"><span>协议</span><b class="mono" id="proto">—</b></div>
+      <div class="kv"><span>时区</span><b id="tz">—</b></div>
+    </div>
+
+    <div class="card">
+      <h2>视口</h2>
+      <div class="kv"><span>尺寸</span><b class="mono" id="vp">—</b></div>
+      <div class="kv"><span>像素比</span><b class="mono" id="dpr">—</b></div>
+      <div class="kv"><span>语言</span><b id="lang">—</b></div>
+    </div>
+
+    <div class="card">
+      <h2>构建</h2>
+      <div class="kv"><span>版本</span><b class="mono">v1.0.0</b></div>
+      <div class="kv"><span>类型</span><b>Static Site</b></div>
+      <div class="kv"><span>渲染</span><b class="mono">client-side</b></div>
+    </div>
+  </div>
+
+  <footer>
+    地址 <code id="url">—</code> · 仓库 <code>render-deploy-test</code> · 本页不依赖任何外部资源
+  </footer>
+</div>
+
+<script>
+  const t0 = Date.now();
+  const $ = (id) => document.getElementById(id);
+
+  $('js').textContent = '已启用 ✓';
+  $('rand').textContent = Math.random().toString(36).slice(2, 8).toUpperCase();
+  $('host').textContent = location.host || 'localhost';
+  $('proto').textContent = location.protocol.replace(':', '');
+  $('tz').textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || '—';
+  $('dpr').textContent = String(window.devicePixelRatio || 1);
+  $('lang').textContent = navigator.language || '—';
+  $('url').textContent = location.href;
+
+  function paint() {
+    $('vp').textContent = window.innerWidth + ' × ' + window.innerHeight;
+    const s = Math.floor((Date.now() - t0) / 1000);
+    $('uptime').textContent = s < 60 ? s + 's' : Math.floor(s / 60) + 'm ' + (s % 60) + 's';
+  }
+  paint();
+  setInterval(paint, 1000);
+  window.addEventListener('resize', paint);
+</script>
+</body>
+</html>
